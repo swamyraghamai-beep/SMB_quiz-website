@@ -1,0 +1,1140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster | Smart Quiz Application</title>
+
+<style>
+:root {
+    --primary: #7157f5;
+    --secondary: #a78bfa;
+    --bg: #f1efff;
+    --card: #ffffff;
+    --text: #24213d;
+    --muted: #77758b;
+    --border: #e8e5f3;
+    --success: #16a36a;
+    --danger: #e34e62;
+}
+
+body.dark {
+    --bg: #151426;
+    --card: #22213a;
+    --text: #f7f5ff;
+    --muted: #aaa6c4;
+    --border: #393650;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg), #dcd5ff);
+    color: var(--text);
+    min-height: 100vh;
+    transition: .3s;
+    padding: 25px 15px;
+}
+
+body.dark {
+    background: linear-gradient(135deg, #151426, #292344);
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    transition: .2s;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.theme-btn {
+    background: var(--card);
+    color: var(--text);
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.card {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 35px;
+    box-shadow: 0 15px 45px rgba(45, 30, 100, .12);
+    border: 1px solid var(--border);
+    animation: appear .4s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hidden {
+    display: none !important;
+}
+
+.welcome {
+    text-align: center;
+}
+
+.welcome-icon {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.field {
+    text-align: left;
+    margin: 18px 0;
+}
+
+.field label {
+    display: block;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+.field input, .field select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+}
+
+.field input:focus, .field select:focus {
+    border-color: var(--primary);
+}
+
+.primary-btn {
+    background: linear-gradient(120deg, var(--primary), #9b72fa);
+    color: white;
+    padding: 14px 25px;
+    border-radius: 12px;
+    font-weight: 700;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px #7157f544;
+}
+
+.secondary-btn {
+    background: var(--bg);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 10px;
+}
+
+.quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    background: #eeeaff;
+    color: #7157f5;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.timer {
+    background: #fff0f0;
+    color: #e34e62;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.progress {
+    height: 9px;
+    background: var(--bg);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--primary), #b58bff);
+    transition: width .3s;
+}
+
+#question {
+    font-size: 23px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.option {
+    width: 100%;
+    text-align: left;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.option:hover:not(:disabled) {
+    border-color: var(--secondary);
+    transform: translateX(3px);
+}
+
+.option.selected {
+    background: #eeeaff;
+    color: #6045dd;
+    border-color: var(--primary);
+}
+
+.option.correct {
+    background: #e4f8ee;
+    border-color: var(--success);
+    color: #087d4b;
+}
+
+.option.wrong {
+    background: #ffe9ec;
+    border-color: var(--danger);
+    color: #c72e43;
+}
+
+.option-letter {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: rgba(120,100,200,.12);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.feedback {
+    padding: 13px;
+    border-radius: 10px;
+    margin: 18px 0;
+    background: var(--bg);
+    line-height: 1.5;
+}
+
+.quiz-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.quiz-actions button {
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 650;
+}
+
+.result {
+    text-align: center;
+}
+
+.score-circle {
+    width: 175px;
+    height: 175px;
+    border-radius: 50%;
+    margin: 25px auto;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(var(--primary) var(--score), var(--bg) 0);
+    position: relative;
+    animation: appear .8s;
+}
+
+.score-circle::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    background: var(--card);
+}
+
+.score-inner {
+    position: relative;
+    font-size: 35px;
+    font-weight: 800;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+    margin: 25px 0;
+}
+
+.result-box {
+    background: var(--bg);
+    padding: 18px;
+    border-radius: 13px;
+}
+
+.result-box strong {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.result-box span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.review-item {
+    background: var(--bg);
+    padding: 18px;
+    border-radius: 12px;
+    margin: 15px 0;
+    line-height: 1.7;
+}
+
+.review-item p {
+    margin-top: 7px;
+}
+
+.leaderboard {
+    margin-top: 25px;
+    text-align: left;
+}
+
+.leaderboard table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+
+.leaderboard th, .leaderboard td {
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .card { padding: 22px 17px; }
+    h1 { font-size: 26px; }
+    #question { font-size: 19px; }
+    .quiz-actions button { padding: 11px 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">⚡ QuizMaster</div>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark Mode</button>
+</header>
+
+<!-- WELCOME PAGE -->
+
+<section id="welcomePage" class="card welcome">
+
+    <div class="welcome-icon">🧠</div>
+    <h1>Welcome to QuizMaster!</h1>
+
+    <p class="subtitle">
+        Challenge yourself, test your knowledge and become a champion.
+    </p>
+
+    <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="username" placeholder="Enter your name">
+    </div>
+
+    <div class="field">
+        <label>Select Category</label>
+        <select id="category">
+            <option value="All">All Categories</option>
+            <option value="HTML">HTML</option>
+            <option value="CSS">CSS</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Python">Python</option>
+            <option value="Java">Java</option>
+            <option value="C Programming">C Programming</option>
+            <option value="DBMS">DBMS</option>
+            <option value="Computer Networks">Computer Networks</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Difficulty</label>
+        <select id="difficulty">
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Number of Questions</label>
+        <select id="questionCount">
+            <option value="5">5 Questions</option>
+            <option value="10" selected>10 Questions</option>
+            <option value="15">15 Questions</option>
+            <option value="20">20 Questions</option>
+            <option value="30">30 Questions</option>
+        </select>
+    </div>
+
+    <button class="primary-btn" onclick="startQuiz()">🚀 Start Quiz</button>
+
+    <div class="leaderboard">
+        <h3>🏆 Previous Top Scores</h3>
+        <div id="homeLeaderboard"></div>
+    </div>
+
+</section>
+
+<!-- QUIZ PAGE -->
+
+<section id="quizPage" class="card hidden">
+
+    <div class="quiz-top">
+        <span class="tag" id="categoryTag">HTML</span>
+        <span class="timer" id="timer">⏱ 30s</span>
+    </div>
+
+    <div class="progress-info">
+        <span id="questionNumber">Question 1 of 10</span>
+        <span id="progressPercent">0%</span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <h2 id="question">Question goes here</h2>
+
+    <div id="options"></div>
+
+    <div id="feedback" class="feedback hidden"></div>
+
+    <div class="quiz-actions">
+        <button class="secondary-btn" id="prevBtn" onclick="previousQuestion()">← Previous</button>
+        <button class="primary-btn" id="nextBtn" style="width:auto;margin:0" onclick="nextQuestion()">Next →</button>
+    </div>
+
+    <button class="secondary-btn" style="width:100%;margin-top:15px" onclick="confirmSubmit()">Submit Quiz</button>
+
+</section>
+
+<!-- RESULT PAGE -->
+
+<section id="resultPage" class="card result hidden">
+
+    <div style="font-size:55px">🏆</div>
+
+    <h1>Quiz Completed!</h1>
+    <p class="subtitle" id="resultMessage">Excellent work!</p>
+
+    <div class="score-circle" id="scoreCircle">
+        <div class="score-inner" id="percentage">0%</div>
+    </div>
+
+    <h2 id="passStatus">Great Job!</h2>
+
+    <div class="result-grid">
+
+        <div class="result-box">
+            <strong id="totalScore">0/10</strong>
+            <span>Total Score</span>
+        </div>
+
+        <div class="result-box">
+            <strong id="correctCount">0</strong>
+            <span>Correct Answers</span>
+        </div>
+
+        <div class="result-box">
+            <strong id="wrongCount">0</strong>
+            <span>Wrong Answers</span>
+        </div>
+
+        <div class="result-box">
+            <strong id="unansweredCount">0</strong>
+            <span>Unanswered</span>
+        </div>
+
+        <div class="result-box">
+            <strong id="timeTaken">0s</strong>
+            <span>Time Taken</span>
+        </div>
+
+        <div class="result-box">
+            <strong id="bestScore">0%</strong>
+            <span>Best Score</span>
+        </div>
+
+    </div>
+
+    <button class="primary-btn" onclick="showReview()">📖 Review Answers</button>
+    <button class="secondary-btn" style="width:100%;margin-top:12px" onclick="restartQuiz()">🔄 Restart Quiz</button>
+
+</section>
+
+<!-- REVIEW PAGE -->
+
+<section id="reviewPage" class="card hidden">
+
+    <h1>📖 Answer Review</h1>
+    <p class="subtitle">Check your answers and understand the explanations.</p>
+
+    <div id="reviewContent"></div>
+
+    <button class="primary-btn" onclick="restartQuiz()">🔄 Play Again</button>
+    <button class="secondary-btn" style="width:100%;margin-top:12px" onclick="showResults()">← Back to Results</button>
+
+</section>
+
+<div class="footer">
+    © 2026 QuizMaster | Learn • Practice • Improve
+</div>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTION DATABASE - 32 QUESTIONS
+// ===============================
+
+const questions = [
+
+{category:"HTML",difficulty:"Easy",q:"What does HTML stand for?",options:["Hyper Text Markup Language","High Text Machine Language","Hyperlinks Text Management Language","Home Tool Markup Language"],a:0,e:"HTML stands for HyperText Markup Language. It structures web pages."},
+
+{category:"HTML",difficulty:"Easy",q:"Which tag is used for the largest heading?",options:["<h6>","<h1>","<head>","<heading>"],a:1,e:"The h1 tag represents the highest-level heading."},
+
+{category:"HTML",difficulty:"Medium",q:"Which attribute provides alternative text for an image?",options:["title","src","alt","href"],a:2,e:"The alt attribute describes an image when it cannot be displayed and helps accessibility."},
+
+{category:"HTML",difficulty:"Hard",q:"Which HTML element is used to embed another webpage?",options:["<video>","<iframe>","<embed-page>","<frame>"],a:1,e:"The iframe element embeds another HTML page."},
+
+{category:"CSS",difficulty:"Easy",q:"What does CSS stand for?",options:["Computer Style Sheets","Creative Style System","Cascading Style Sheets","Colorful Style Sheets"],a:2,e:"CSS means Cascading Style Sheets."},
+
+{category:"CSS",difficulty:"Easy",q:"Which property changes text color?",options:["font-color","text-color","color","background"],a:2,e:"The color property controls text color."},
+
+{category:"CSS",difficulty:"Medium",q:"Which CSS property creates space inside an element?",options:["margin","padding","border","outline"],a:1,e:"Padding creates space between the content and its border."},
+
+{category:"CSS",difficulty:"Hard",q:"Which CSS layout system is one-dimensional?",options:["Grid","Flexbox","Float","Position"],a:1,e:"Flexbox is designed for one-dimensional layouts."},
+
+{category:"JavaScript",difficulty:"Easy",q:"Which keyword declares a block-scoped variable?",options:["var","let","define","int"],a:1,e:"let declares a block-scoped variable."},
+
+{category:"JavaScript",difficulty:"Easy",q:"Which symbol is used for strict equality?",options:["=","==","===","!="],a:2,e:"=== checks both value and data type."},
+
+{category:"JavaScript",difficulty:"Medium",q:"Which method adds an element to the end of an array?",options:["push()","pop()","shift()","join()"],a:0,e:"push() inserts an element at the end of an array."},
+
+{category:"JavaScript",difficulty:"Hard",q:"What does JSON.parse() do?",options:["Converts object to JSON string","Converts JSON string to JavaScript value","Deletes JSON","Creates HTML"],a:1,e:"JSON.parse() converts a JSON string into a JavaScript value."},
+
+{category:"Python",difficulty:"Easy",q:"Which symbol starts a comment in Python?",options:["//","#","<!--","**"],a:1,e:"The # symbol starts a single-line Python comment."},
+
+{category:"Python",difficulty:"Easy",q:"Which function displays output in Python?",options:["show()","display()","print()","output()"],a:2,e:"print() displays output."},
+
+{category:"Python",difficulty:"Medium",q:"Which data type stores key-value pairs?",options:["List","Tuple","Dictionary","Set"],a:2,e:"A dictionary stores data as key-value pairs."},
+
+{category:"Python",difficulty:"Hard",q:"What is the output of len('Python')?",options:["5","6","7","8"],a:1,e:"Python contains six characters."},
+
+{category:"Java",difficulty:"Easy",q:"Java is primarily a ______ language.",options:["Procedural","Object-oriented","Machine","Assembly"],a:1,e:"Java is an object-oriented programming language."},
+
+{category:"Java",difficulty:"Easy",q:"Which keyword creates an object in Java?",options:["class","this","new","static"],a:2,e:"The new keyword creates objects."},
+
+{category:"Java",difficulty:"Medium",q:"Which method is the entry point of a Java application?",options:["start()","main()","run()","execute()"],a:1,e:"The main method is the standard entry point of a Java application."},
+
+{category:"Java",difficulty:"Hard",q:"Which keyword prevents a method from being overridden?",options:["static","final","private","super"],a:1,e:"A final method cannot be overridden in a subclass."},
+
+{category:"C Programming",difficulty:"Easy",q:"Who developed C programming language?",options:["James Gosling","Dennis Ritchie","Bjarne Stroustrup","Guido van Rossum"],a:1,e:"Dennis Ritchie developed C at Bell Labs."},
+
+{category:"C Programming",difficulty:"Easy",q:"Which function is used to display output in C?",options:["cin","printf()","cout","display()"],a:1,e:"printf() is used to print formatted output in C."},
+
+{category:"C Programming",difficulty:"Medium",q:"Which operator gives the remainder?",options:["/","*","%","+ "],a:2,e:"The modulus operator % returns the remainder."},
+
+{category:"C Programming",difficulty:"Hard",q:"Which header file is required for printf()?",options:["stdlib.h","string.h","stdio.h","math.h"],a:2,e:"stdio.h declares standard input/output functions."},
+
+{category:"DBMS",difficulty:"Easy",q:"What does DBMS stand for?",options:["Data Backup Management System","Database Management System","Digital Base Management Software","Database Machine System"],a:1,e:"DBMS means Database Management System."},
+
+{category:"DBMS",difficulty:"Easy",q:"Which key uniquely identifies a record?",options:["Foreign Key","Primary Key","Candidate Key","Alternate Key"],a:1,e:"A primary key uniquely identifies each table row."},
+
+{category:"DBMS",difficulty:"Medium",q:"What does SQL stand for?",options:["Structured Query Language","Simple Question Language","System Query Logic","Standard Quick Language"],a:0,e:"SQL stands for Structured Query Language."},
+
+{category:"DBMS",difficulty:"Hard",q:"Which normal form removes partial dependencies?",options:["1NF","2NF","3NF","BCNF"],a:1,e:"Second Normal Form removes partial functional dependencies."},
+
+{category:"Computer Networks",difficulty:"Easy",q:"What does LAN stand for?",options:["Large Area Network","Local Area Network","Long Access Network","Linked Area Node"],a:1,e:"LAN stands for Local Area Network."},
+
+{category:"Computer Networks",difficulty:"Easy",q:"Which protocol is used for web browsing?",options:["HTTP","FTP","SMTP","POP3"],a:0,e:"HTTP is used for transferring web resources."},
+
+{category:"Computer Networks",difficulty:"Medium",q:"How many layers are in the OSI model?",options:["4","5","7","8"],a:2,e:"The OSI model has seven layers."},
+
+{category:"Computer Networks",difficulty:"Hard",q:"Which device connects different networks?",options:["Hub","Switch","Router","Repeater"],a:2,e:"A router forwards packets between networks."}
+
+];
+
+// ===============================
+// GLOBAL VARIABLES
+// ===============================
+
+let quizQuestions = [];
+let answers = [];
+let current = 0;
+let timeLeft = 30;
+let timer;
+let startTime = 0;
+let elapsed = 0;
+let username = "";
+let soundEnabled = true;
+let audioContext = null;
+
+// ===============================
+// SOUND EFFECTS
+// ===============================
+
+function playSound(frequency) {
+    if (!soundEnabled) return;
+
+    try {
+        audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.08, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + .2);
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + .2);
+    } catch(e) {}
+}
+
+// ===============================
+// THEME
+// ===============================
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    document.getElementById("themeBtn").textContent =
+        document.body.classList.contains("dark")
+        ? "☀️ Light Mode"
+        : "🌙 Dark Mode";
+}
+
+// ===============================
+// LEADERBOARD
+// ===============================
+
+function getLeaderboard() {
+    return JSON.parse(localStorage.getItem("quizLeaderboard") || "[]");
+}
+
+function saveLeaderboard(score) {
+    let board = getLeaderboard();
+
+    board.push({
+        name: username,
+        score: score,
+        date: new Date().toLocaleDateString()
+    });
+
+    board.sort((a,b) => b.score - a.score);
+
+    localStorage.setItem("quizLeaderboard", JSON.stringify(board.slice(0,10)));
+}
+
+function displayLeaderboard() {
+    const board = getLeaderboard();
+
+    if (!board.length) {
+        document.getElementById("homeLeaderboard").innerHTML =
+            '<p class="muted">No scores yet. Be the first champion!</p>';
+        return;
+    }
+
+    document.getElementById("homeLeaderboard").innerHTML = `
+    <table>
+    <tr><th>Name</th><th>Score</th><th>Date</th></tr>
+    ${board.slice(0,5).map(item => `
+    <tr>
+    <td>${escapeHTML(item.name)}</td>
+    <td>${item.score}%</td>
+    <td>${escapeHTML(item.date)}</td>
+    </tr>`).join("")}
+    </table>`;
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+// ===============================
+// START QUIZ
+// ===============================
+
+function startQuiz() {
+
+    username = document.getElementById("username").value.trim();
+
+    if (!username) {
+        alert("Please enter your name!");
+        document.getElementById("username").focus();
+        return;
+    }
+
+    const category = document.getElementById("category").value;
+    const difficulty = document.getElementById("difficulty").value;
+    const count = Number(document.getElementById("questionCount").value);
+
+    let filtered = questions.filter(q =>
+        (category === "All" || q.category === category) &&
+        q.difficulty === difficulty
+    );
+
+    if (filtered.length === 0) {
+        alert("No questions available for this combination. Please choose another category or difficulty.");
+        return;
+    }
+
+    // Shuffle questions
+    filtered.sort(() => Math.random() - .5);
+
+    quizQuestions = filtered.slice(0, Math.min(count, filtered.length));
+
+    // Shuffle answer options and preserve correct answer
+    quizQuestions = quizQuestions.map(q => {
+        const correctAnswer = q.options[q.a];
+
+        const options = [...q.options]
+            .sort(() => Math.random() - .5);
+
+        return {
+            ...q,
+            options,
+            a: options.indexOf(correctAnswer)
+        };
+    });
+
+    answers = new Array(quizQuestions.length).fill(null);
+    current = 0;
+    startTime = Date.now();
+
+    showPage("quizPage");
+    loadQuestion();
+}
+
+// ===============================
+// PAGE CONTROL
+// ===============================
+
+function showPage(id) {
+    ["welcomePage","quizPage","resultPage","reviewPage"].forEach(page => {
+        document.getElementById(page).classList.add("hidden");
+    });
+
+    document.getElementById(id).classList.remove("hidden");
+}
+
+// ===============================
+// LOAD QUESTION
+// ===============================
+
+function loadQuestion() {
+
+    clearInterval(timer);
+
+    const q = quizQuestions[current];
+
+    timeLeft = 30;
+
+    document.getElementById("categoryTag").textContent = q.category;
+
+    document.getElementById("questionNumber").textContent =
+        `Question ${current+1} of ${quizQuestions.length}`;
+
+    const progress = ((current+1) / quizQuestions.length) * 100;
+
+    document.getElementById("progressPercent").textContent =
+        Math.round(progress) + "%";
+
+    document.getElementById("progressBar").style.width = progress + "%";
+
+    document.getElementById("question").textContent = q.q;
+
+    document.getElementById("feedback").classList.add("hidden");
+
+    document.getElementById("options").innerHTML = "";
+
+    q.options.forEach((option,index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.innerHTML =
+            `<span class="option-letter">${String.fromCharCode(65+index)}</span>
+            <span>${escapeHTML(option)}</span>`;
+
+        button.onclick = () => selectAnswer(index);
+
+        document.getElementById("options").appendChild(button);
+
+    });
+
+    document.getElementById("prevBtn").disabled = current === 0;
+
+    document.getElementById("nextBtn").textContent =
+        current === quizQuestions.length-1 ? "Finish →" : "Next →";
+
+    updateAnswerDisplay();
+
+    timer = setInterval(() => {
+
+        timeLeft--;
+
+        document.getElementById("timer").textContent =
+            `⏱ ${timeLeft}s`;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+
+            if (current === quizQuestions.length-1) {
+                finishQuiz();
+            } else {
+                current++;
+                loadQuestion();
+            }
+        }
+
+    },1000);
+
+    document.getElementById("timer").textContent = "⏱ 30s";
+}
+
+// ===============================
+// SELECT ANSWER
+// ===============================
+
+function selectAnswer(index) {
+
+    if (answers[current] !== null) return;
+
+    answers[current] = index;
+
+    const q = quizQuestions[current];
+
+    const correct = index === q.a;
+
+    if (correct) {
+        playSound(800);
+    } else {
+        playSound(250);
+    }
+
+    updateAnswerDisplay();
+
+    const feedback = document.getElementById("feedback");
+
+    feedback.classList.remove("hidden");
+
+    feedback.innerHTML = correct
+        ? "✅ Correct answer! " + escapeHTML(q.e)
+        : "❌ Incorrect answer. " + escapeHTML(q.e);
+}
+
+// ===============================
+// DISPLAY SELECTED ANSWER
+// ===============================
+
+function updateAnswerDisplay() {
+
+    const q = quizQuestions[current];
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach((button,index) => {
+
+        button.disabled = answers[current] !== null;
+
+        if (answers[current] !== null) {
+
+            if (index === q.a) {
+                button.classList.add("correct");
+            }
+
+            if (index === answers[current] && index !== q.a) {
+                button.classList.add("wrong");
+            }
+
+        } else if (index === answers[current]) {
+            button.classList.add("selected");
+        }
+
+    });
+
+}
+
+// ===============================
+// NEXT / PREVIOUS
+// ===============================
+
+function nextQuestion() {
+
+    if (current < quizQuestions.length-1) {
+        current++;
+        loadQuestion();
+    } else {
+        confirmSubmit();
+    }
+
+}
+
+function previousQuestion() {
+
+    if (current > 0) {
+        current--;
+        loadQuestion();
+    }
+
+}
+
+// ===============================
+// CONFIRM SUBMISSION
+// ===============================
+
+function confirmSubmit() {
+
+    const unanswered = answers.filter(a => a === null).length;
+
+    if (unanswered > 0) {
+        if (!confirm(`You have ${unanswered} unanswered questions. Submit anyway?`)) {
+            return;
+        }
+    } else {
+        if (!confirm("Are you sure you want to submit your quiz?")) {
+            return;
+        }
+    }
+
+    finishQuiz();
+}
+
+// ===============================
+// FINISH QUIZ
+// ===============================
+
+function finishQuiz() {
+
+    clearInterval(timer);
+
+    elapsed = Math.floor((Date.now() - startTime)/1000);
+
+    const correct = answers.filter((answer,index) =>
+        answer === quizQuestions[index].a
+    ).length;
+
+    const wrong = answers.filter((answer,index) =>
+        answer !== null && answer !== quizQuestions[index].a
+    ).length;
+
+    const unanswered = answers.filter(answer => answer === null).length;
+
+    const total = quizQuestions.length;
+
+    const percentage = Math.round((correct/total)*100);
+
+    const status = percentage >= 50 ? "PASS" : "FAIL";
+
+    saveLeaderboard(percentage);
+
+    const best = Math.max(
+        percentage,
+        Number(localStorage.getItem("quizBest") || 0)
+    );
+
+    localStorage.setItem("quizBest",best);
+
+    document.getElementById("resultMessage").textContent =
+        `Well done, ${username}! Here is your performance report.`;
+
+    document.getElementById("percentage").textContent =
+        percentage + "%";
+
+    document.getElementById("scoreCircle").style.setProperty(
+        "--score",percentage + "%"
+    );
+
+    document.getElementById("passStatus").textContent =
+        status === "PASS" ? "🎉 Congratulations! You Passed!" : "💪 Keep Practicing!";
+
+    document.getElementById("totalScore").textContent =
+        `${correct}/${total}`;
+
+    document.getElementById("correctCount").textContent = correct;
+    document.getElementById("wrongCount").textContent = wrong;
+    document.getElementById("unansweredCount").textContent = unanswered;
+
+    document.getElementById("timeTaken").textContent =
+        elapsed + "s";
+
+    document.getElementById("bestScore").textContent =
+        best + "%";
+
+    showPage("resultPage");
+
+}
+
+// ===============================
+// ANSWER REVIEW
+// ===============================
+
+function showReview() {
+
+    const content = document.getElementById("reviewContent");
+
+    content.innerHTML = "";
+
+    quizQuestions.forEach((q,index) => {
+
+        const selected = answers[index];
+
+        const correct = selected === q.a;
+
+        const item = document.createElement("div");
+
+        item.className = "review-item";
+
+        const selectedText = selected === null
+            ? "Not Answered"
+            : q.options[selected];
+
+        item.innerHTML = `
+        <strong>Q${index+1}. ${escapeHTML(q.q)}</strong>
+        <p>Your Answer: <span style="color:${correct?'green':'red'}">
+        ${escapeHTML(selectedText)}</span></p>
+        <p>Correct Answer: <strong>${escapeHTML(q.options[q.a])}</strong></p>
+        <p>Explanation: ${escapeHTML(q.e)}</p>
+        <p>Result: ${correct ? "✅ Correct" : "❌ Incorrect"}</p>
+        `;
+
+        content.appendChild(item);
+
+    });
+
+    showPage("reviewPage");
+
+}
+
+function showResults() {
+    showPage("resultPage");
+}
+
+// ===============================
+// RESTART
+// ===============================
+
+function restartQuiz() {
+
+    clearInterval(timer);
+
+    showPage("welcomePage");
+
+    displayLeaderboard();
+
+}
+
+// ===============================
+// INITIALIZATION
+// ===============================
+
+displayLeaderboard();
+
+</script>
+
+</body>
+</html>
